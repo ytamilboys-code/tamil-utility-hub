@@ -341,7 +341,7 @@ class _UnitConverterCardState extends State<_UnitConverterCard> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<String>(
-              value: _category,
+              initialValue: _category,
               decoration: const InputDecoration(labelText: 'வகை (Category)'),
               items: _conversions.keys
                   .map((k) => DropdownMenuItem(value: k, child: Text(k)))
@@ -357,7 +357,7 @@ class _UnitConverterCardState extends State<_UnitConverterCard> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              value: safeIdx,
+              initialValue: safeIdx,
               decoration: const InputDecoration(labelText: 'மாற்றம் (Conversion)'),
               items: List.generate(
                 items.length,
