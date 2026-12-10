@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../ads/ad_unit_ids.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 class BannerAdWidget extends StatefulWidget {
@@ -9,8 +10,7 @@ class BannerAdWidget extends StatefulWidget {
 }
 
 class _BannerAdWidgetState extends State<BannerAdWidget> {
-  static const String _bannerAdUnitId =
-      'ca-app-pub-5188079514897026/7526687400';
+  static const String _bannerAdUnitId = AdUnitIds.banner;
 
   BannerAd? _bannerAd;
   bool _isLoaded = false;
