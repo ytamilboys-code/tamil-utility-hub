@@ -5,6 +5,14 @@ import 'package:google_mobile_ads/google_mobile_ads.dart';
 
 /// Collects the current UMP consent before any ad request is made.
 class ConsentManager {
+  static bool canRequestAds = false;
+  static final ValueNotifier<int> consentRevision = ValueNotifier<int>(0);
+
+  static Future<void> _refreshCanRequestAds() async {
+    canRequestAds = await ConsentInformation.instance.canRequestAds();
+    consentRevision.value++;
+  }
+
   static Future<bool> gather() async {
     final completer = Completer<bool>();
     final parameters = ConsentRequestParameters(
@@ -23,7 +31,8 @@ class ConsentManager {
             debugPrint('UMP consent form: ${error.message}');
           }
           if (!completer.isCompleted) {
-            completer.complete(await ConsentInformation.instance.canRequestAds());
+            await _refreshCanRequestAds();
+            completer.complete(canRequestAds);
           }
         });
       },
@@ -32,7 +41,8 @@ class ConsentManager {
         if (!completer.isCompleted) {
           // Google permits using the previous consent state after an update
           // failure, so do not permanently suppress ads on a transient error.
-          completer.complete(await ConsentInformation.instance.canRequestAds());
+          await _refreshCanRequestAds();
+          completer.complete(canRequestAds);
         }
       },
     );
@@ -48,5 +58,6 @@ class ConsentManager {
     await ConsentForm.showPrivacyOptionsForm((error) {
       if (error != null) debugPrint('UMP privacy options: ${error.message}');
     });
+    await _refreshCanRequestAds();
   }
 }

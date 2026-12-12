@@ -14,15 +14,27 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
   BannerAd? _bannerAd;
   bool _isLoaded = false;
+  bool _isLoading = false;
 
   @override
   void initState() {
     super.initState();
+    ConsentManager.consentRevision.addListener(_onConsentChanged);
     _loadAd();
   }
 
+  void _onConsentChanged() {
+    _bannerAd?.dispose();
+    _bannerAd = null;
+    _isLoaded = false;
+    _isLoading = false;
+    if (ConsentManager.canRequestAds) _loadAd();
+    if (mounted) setState(() {});
+  }
+
   Future<void> _loadAd() async {
-    if (!await ConsentInformation.instance.canRequestAds()) return;
+    if (_isLoading || !ConsentManager.canRequestAds) return;
+    _isLoading = true;
     final ad = BannerAd(
       adUnitId: _bannerAdUnitId,
       size: AdSize.banner,
@@ -36,10 +48,12 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
           setState(() {
             _bannerAd = ad as BannerAd;
             _isLoaded = true;
+            _isLoading = false;
           });
         },
         onAdFailedToLoad: (ad, error) {
           ad.dispose();
+          _isLoading = false;
         },
       ),
     );
@@ -48,6 +62,7 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
 
   @override
   void dispose() {
+    ConsentManager.consentRevision.removeListener(_onConsentChanged);
     _bannerAd?.dispose();
     super.dispose();
   }
