@@ -21,7 +21,8 @@ class _BannerAdWidgetState extends State<BannerAdWidget> {
     _loadAd();
   }
 
-  void _loadAd() {
+  Future<void> _loadAd() async {
+    if (!await ConsentInformation.instance.canRequestAds()) return;
     final ad = BannerAd(
       adUnitId: _bannerAdUnitId,
       size: AdSize.banner,

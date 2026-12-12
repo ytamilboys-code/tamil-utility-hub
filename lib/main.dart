@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'ads/consent_manager.dart';
 import 'screens/home_shell.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+  final canRequestAds = await ConsentManager.gather();
+  if (canRequestAds) {
+    await MobileAds.instance.initialize();
+  }
   runApp(const TamilUtilityHubApp());
 }
 

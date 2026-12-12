@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import '../ads/consent_manager.dart';
 import '../services/remote_service.dart';
 
 class AboutScreen extends StatelessWidget {
@@ -45,6 +46,17 @@ class AboutScreen extends StatelessWidget {
                   final uri = Uri.tryParse(config.privacyPolicyUrl);
                   if (uri != null) {
                     await launchUrl(uri, mode: LaunchMode.externalApplication);
+                  }
+                },
+              ),
+              const Divider(height: 1),
+              ListTile(
+                leading: const Icon(Icons.tune_rounded),
+                title: const Text('விளம்பர தனியுரிமை விருப்பங்கள்'),
+                subtitle: const Text('Ad privacy choices'),
+                onTap: () async {
+                  if (await ConsentManager.isPrivacyOptionsRequired()) {
+                    await ConsentManager.showPrivacyOptions();
                   }
                 },
               ),
